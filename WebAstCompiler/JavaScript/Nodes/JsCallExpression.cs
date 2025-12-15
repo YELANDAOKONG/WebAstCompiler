@@ -7,7 +7,7 @@ public class JsCallExpression : JsExpression
 {
     public override string NodeType => "CallExpression";
     
-    public JsExpression Callee { get; set; } = new JsIdentifier("");
+    public JsExpression? Callee { get; set; }
     
     public List<JsExpression> Arguments { get; } = new();
 }

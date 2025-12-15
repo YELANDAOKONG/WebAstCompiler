@@ -7,5 +7,5 @@ public class JsExpressionStatement : JsStatement
 {
     public override string NodeType => "ExpressionStatement";
     
-    public JsExpression Expression { get; set; } = new JsLiteral(null);
+    public JsExpression? Expression { get; set; }
 }

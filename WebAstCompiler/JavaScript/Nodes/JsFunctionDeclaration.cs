@@ -7,7 +7,7 @@ public class JsFunctionDeclaration : JsStatement
 {
     public override string NodeType => "FunctionDeclaration";
     
-    public JsIdentifier Id { get; set; } = new JsIdentifier("");
+    public JsIdentifier? Id { get; set; }
     
     public List<JsIdentifier> Params { get; } = new();
     

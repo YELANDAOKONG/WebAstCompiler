@@ -112,6 +112,10 @@ public class JsCodeGenerator : ICodeGenerator
         for (int i = 0; i < varDecl.Declarations.Count; i++)
         {
             var declarator = varDecl.Declarations[i];
+            
+            if (declarator.Id == null)
+                throw new InvalidOperationException("Variable declarator must have an identifier");
+            
             GenerateNode(declarator.Id);
             
             if (declarator.Init != null)
@@ -132,6 +136,9 @@ public class JsCodeGenerator : ICodeGenerator
 
     private void GenerateFunctionDeclaration(JsFunctionDeclaration funcDecl)
     {
+        if (funcDecl.Id == null)
+            throw new InvalidOperationException("Function declaration must have an identifier");
+        
         WriteIndent();
         
         if (funcDecl.IsAsync)
@@ -176,6 +183,12 @@ public class JsCodeGenerator : ICodeGenerator
 
     private void GenerateIfStatement(JsIfStatement ifStmt)
     {
+        if (ifStmt.Test == null)
+            throw new InvalidOperationException("If statement must have a test expression");
+        
+        if (ifStmt.Consequent == null)
+            throw new InvalidOperationException("If statement must have a consequent");
+        
         WriteIndent();
         _output.Append("if");
         _output.Append(_minify ? "(" : " (");
@@ -220,6 +233,9 @@ public class JsCodeGenerator : ICodeGenerator
 
     private void GenerateForStatement(JsForStatement forStmt)
     {
+        if (forStmt.Body == null)
+            throw new InvalidOperationException("For statement must have a body");
+        
         WriteIndent();
         _output.Append("for");
         _output.Append(_minify ? "(" : " (");
@@ -234,6 +250,10 @@ public class JsCodeGenerator : ICodeGenerator
                 for (int i = 0; i < varDecl.Declarations.Count; i++)
                 {
                     var declarator = varDecl.Declarations[i];
+                    
+                    if (declarator.Id == null)
+                        throw new InvalidOperationException("Variable declarator must have an identifier");
+                    
                     GenerateNode(declarator.Id);
                     
                     if (declarator.Init != null)
@@ -291,6 +311,9 @@ public class JsCodeGenerator : ICodeGenerator
 
     private void GenerateExpressionStatement(JsExpressionStatement exprStmt)
     {
+        if (exprStmt.Expression == null)
+            throw new InvalidOperationException("Expression statement must have an expression");
+        
         WriteIndent();
         GenerateNode(exprStmt.Expression);
         _output.Append(';');
@@ -329,6 +352,9 @@ public class JsCodeGenerator : ICodeGenerator
 
     private void GenerateBinaryExpression(JsBinaryExpression binary)
     {
+        if (binary.Left == null || binary.Right == null)
+            throw new InvalidOperationException("Binary expression must have left and right operands");
+        
         bool needsParensLeft = NeedsParentheses(binary.Left);
         bool needsParensRight = NeedsParentheses(binary.Right);
 
@@ -350,6 +376,9 @@ public class JsCodeGenerator : ICodeGenerator
 
     private void GenerateUnaryExpression(JsUnaryExpression unary)
     {
+        if (unary.Argument == null)
+            throw new InvalidOperationException("Unary expression must have an argument");
+        
         if (unary.Prefix)
         {
             _output.Append(unary.Operator);
@@ -365,6 +394,9 @@ public class JsCodeGenerator : ICodeGenerator
 
     private void GenerateAssignmentExpression(JsAssignmentExpression assignment)
     {
+        if (assignment.Left == null || assignment.Right == null)
+            throw new InvalidOperationException("Assignment expression must have left and right operands");
+        
         GenerateNode(assignment.Left);
         _output.Append(_minify ? assignment.Operator : $" {assignment.Operator} ");
         GenerateNode(assignment.Right);
@@ -372,6 +404,9 @@ public class JsCodeGenerator : ICodeGenerator
 
     private void GenerateCallExpression(JsCallExpression call)
     {
+        if (call.Callee == null)
+            throw new InvalidOperationException("Call expression must have a callee");
+        
         GenerateNode(call.Callee);
         _output.Append('(');
         
@@ -390,6 +425,9 @@ public class JsCodeGenerator : ICodeGenerator
 
     private void GenerateMemberExpression(JsMemberExpression member)
     {
+        if (member.Object == null || member.Property == null)
+            throw new InvalidOperationException("Member expression must have object and property");
+        
         GenerateNode(member.Object);
         
         if (member.Computed)
@@ -412,6 +450,10 @@ public class JsCodeGenerator : ICodeGenerator
         for (int i = 0; i < obj.Properties.Count; i++)
         {
             var prop = obj.Properties[i];
+            
+            if (prop.Key == null || prop.Value == null)
+                throw new InvalidOperationException("Object property must have key and value");
+            
             GenerateNode(prop.Key);
             _output.Append(_minify ? ":" : ": ");
             GenerateNode(prop.Value);

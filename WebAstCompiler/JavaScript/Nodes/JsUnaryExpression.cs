@@ -9,7 +9,7 @@ public class JsUnaryExpression : JsExpression
     
     public string Operator { get; set; } = string.Empty;
     
-    public JsExpression Argument { get; set; } = new JsLiteral(null);
+    public JsExpression? Argument { get; set; }
     
     /// <summary>
     /// True for prefix operators (++x), false for postfix (x++)

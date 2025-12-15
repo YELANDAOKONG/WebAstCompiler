@@ -7,9 +7,9 @@ public class JsMemberExpression : JsExpression
 {
     public override string NodeType => "MemberExpression";
     
-    public JsExpression Object { get; set; } = new JsIdentifier("");
+    public JsExpression? Object { get; set; }
     
-    public JsExpression Property { get; set; } = new JsIdentifier("");
+    public JsExpression? Property { get; set; }
     
     /// <summary>
     /// True for obj[prop], false for obj.prop

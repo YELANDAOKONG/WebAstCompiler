@@ -2,15 +2,19 @@ using WebAstCompiler.Core;
 
 namespace WebAstCompiler.JavaScript.Nodes;
 
+/// <summary>
+/// Represents a property in a JavaScript object expression
+/// </summary>
 public class JsProperty : IAstNode
 {
     public string NodeType => "Property";
-    public JsExpression Key { get; set; } = new JsIdentifier("");
-    public JsExpression Value { get; set; } = new JsLiteral(null);
-    public string Kind { get; set; } = "init"; // init, get, set
-
-    public void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
-    }
+    
+    public JsExpression? Key { get; set; }
+    
+    public JsExpression? Value { get; set; }
+    
+    /// <summary>
+    /// Property kind: "init", "get", or "set"
+    /// </summary>
+    public string Kind { get; set; } = "init";
 }

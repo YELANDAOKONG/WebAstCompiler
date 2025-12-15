@@ -9,7 +9,7 @@ public class JsBinaryExpression : JsExpression
     
     public string Operator { get; set; } = string.Empty;
     
-    public JsExpression Left { get; set; } = new JsLiteral(null);
+    public JsExpression? Left { get; set; }
     
-    public JsExpression Right { get; set; } = new JsLiteral(null);
+    public JsExpression? Right { get; set; }
 }
