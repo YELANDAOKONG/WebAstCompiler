@@ -99,11 +99,13 @@ public static class Program
                 html.Attr("lang", "en")
                     .Child("head", head =>
                         head.Child("meta", meta =>
-                                meta.Attr("charset", "UTF-8"))
+                                meta.Attr("charset", "UTF-8")
+                                    .IsSelfClosing = true)
                             .Child("meta", meta =>
                             {
                                 meta.Attr("name", "viewport")
                                     .Attr("content", "width=device-width, initial-scale=1.0");
+                                meta.IsSelfClosing = true;
                             })
                             .Child("title", title =>
                                 title.Text("Generated Web Page"))
@@ -111,6 +113,7 @@ public static class Program
                             {
                                 link.Attr("rel", "stylesheet")
                                     .Attr("href", "styles.css");
+                                link.IsSelfClosing = true;
                             }))
                     .Child("body", body =>
                         body.Child("div", div =>

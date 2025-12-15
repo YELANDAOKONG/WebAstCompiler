@@ -177,11 +177,36 @@ public class JsCodeGenerator : ICodeGenerator
             _indentLevel--;
         }
 
+        // if (ifStmt.Alternate != null)
+        // {
+        //     WriteIndent();
+        //     _output.Append(_minify ? "else" : "else ");
+        //     if (ifStmt.Alternate is JsBlockStatement || ifStmt.Alternate is JsIfStatement)
+        //     {
+        //         GenerateNode(ifStmt.Alternate);
+        //     }
+        //     else
+        //     {
+        //         _output.AppendLine();
+        //         _indentLevel++;
+        //         GenerateNode(ifStmt.Alternate);
+        //         _indentLevel--;
+        //     }
+        // }
         if (ifStmt.Alternate != null)
         {
             WriteIndent();
             _output.Append(_minify ? "else" : "else ");
-            if (ifStmt.Alternate is JsBlockStatement || ifStmt.Alternate is JsIfStatement)
+    
+            if (ifStmt.Alternate is JsIfStatement elseIf)
+            {
+                _output.Append("if");
+                _output.Append(_minify ? "(" : " (");
+                GenerateNode(elseIf.Test);
+                _output.Append(_minify ? ")" : ") ");
+                
+            }
+            else if (ifStmt.Alternate is JsBlockStatement)
             {
                 GenerateNode(ifStmt.Alternate);
             }
@@ -193,6 +218,7 @@ public class JsCodeGenerator : ICodeGenerator
                 _indentLevel--;
             }
         }
+
     }
 
     private void GenerateForStatement(JsForStatement forStmt)
@@ -292,12 +318,29 @@ public class JsCodeGenerator : ICodeGenerator
         }
     }
 
+    // private void GenerateBinaryExpression(JsBinaryExpression binary)
+    // {
+    //     GenerateNode(binary.Left);
+    //     _output.Append(_minify ? binary.Operator : $" {binary.Operator} ");
+    //     GenerateNode(binary.Right);
+    // }
+    
     private void GenerateBinaryExpression(JsBinaryExpression binary)
     {
+        bool needsParensLeft = binary.Left is JsBinaryExpression;
+        bool needsParensRight = binary.Right is JsBinaryExpression;
+
+        if (needsParensLeft) _output.Append("(");
         GenerateNode(binary.Left);
+        if (needsParensLeft) _output.Append(")");
+
         _output.Append(_minify ? binary.Operator : $" {binary.Operator} ");
+
+        if (needsParensRight) _output.Append("(");
         GenerateNode(binary.Right);
+        if (needsParensRight) _output.Append(")");
     }
+
 
     private void GenerateUnaryExpression(JsUnaryExpression unary)
     {
