@@ -186,14 +186,14 @@ public class JsCodeGenerator : ICodeGenerator
 
         if (ifStmt.Alternate != null)
         {
-            WriteIndent();
+            if (!_minify)
+            {
+                WriteIndent();
+            }
             _output.Append(_minify ? "else" : "else ");
             
-            // Handle else if
             if (ifStmt.Alternate is JsIfStatement)
             {
-                // Remove indent for else if
-                _output.Length -= _minify ? 0 : IndentString.Length;
                 GenerateNode(ifStmt.Alternate);
             }
             else
@@ -343,7 +343,7 @@ public class JsCodeGenerator : ICodeGenerator
         if (needsParensRight) _output.Append(')');
     }
 
-    private bool NeedsParentheses(JsExpression expr)
+    private static bool NeedsParentheses(JsExpression expr)
     {
         return expr is JsBinaryExpression or JsAssignmentExpression;
     }

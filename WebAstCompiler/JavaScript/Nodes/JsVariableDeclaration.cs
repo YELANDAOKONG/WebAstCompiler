@@ -1,16 +1,13 @@
-using WebAstCompiler.Core;
-
 namespace WebAstCompiler.JavaScript.Nodes;
 
-// 变量声明
+/// <summary>
+/// Represents a JavaScript variable declaration
+/// </summary>
 public class JsVariableDeclaration : JsStatement
 {
     public override string NodeType => "VariableDeclaration";
-    public string Kind { get; set; } = "let"; // let, const, var
-    public List<JsVariableDeclarator> Declarations { get; set; } = new();
-
-    public override void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
-    }
+    
+    public string Kind { get; set; } = "let";
+    
+    public List<JsVariableDeclarator> Declarations { get; } = new();
 }

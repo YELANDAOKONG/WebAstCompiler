@@ -2,14 +2,12 @@ using WebAstCompiler.Core;
 
 namespace WebAstCompiler.JavaScript.Nodes;
 
-// JavaScript 程序根节点
+/// <summary>
+/// Represents the root JavaScript program
+/// </summary>
 public class JsProgram : IAstNode
 {
     public string NodeType => "Program";
-    public List<IAstNode> Body { get; set; } = new();
-
-    public void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
-    }
+    
+    public List<IAstNode> Body { get; } = new();
 }
