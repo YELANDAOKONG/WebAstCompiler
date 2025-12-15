@@ -1,17 +1,18 @@
-using WebAstCompiler.Core;
-
 namespace WebAstCompiler.JavaScript.Nodes;
 
-// 成员表达式
+/// <summary>
+/// Represents a JavaScript member expression (e.g., obj.prop or obj[prop])
+/// </summary>
 public class JsMemberExpression : JsExpression
 {
     public override string NodeType => "MemberExpression";
+    
     public JsExpression Object { get; set; } = new JsIdentifier("");
+    
     public JsExpression Property { get; set; } = new JsIdentifier("");
-    public bool Computed { get; set; } // true for obj[prop], false for obj.prop
-
-    public override void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
-    }
+    
+    /// <summary>
+    /// True for obj[prop], false for obj.prop
+    /// </summary>
+    public bool Computed { get; set; }
 }

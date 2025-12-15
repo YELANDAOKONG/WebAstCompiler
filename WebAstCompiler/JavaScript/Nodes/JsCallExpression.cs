@@ -1,16 +1,13 @@
-using WebAstCompiler.Core;
-
 namespace WebAstCompiler.JavaScript.Nodes;
 
-// 调用表达式
+/// <summary>
+/// Represents a JavaScript function call expression
+/// </summary>
 public class JsCallExpression : JsExpression
 {
     public override string NodeType => "CallExpression";
+    
     public JsExpression Callee { get; set; } = new JsIdentifier("");
-    public List<JsExpression> Arguments { get; set; } = new();
-
-    public override void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
-    }
+    
+    public List<JsExpression> Arguments { get; } = new();
 }

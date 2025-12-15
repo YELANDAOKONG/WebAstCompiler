@@ -1,18 +1,17 @@
-using WebAstCompiler.Core;
-
 namespace WebAstCompiler.JavaScript.Nodes;
 
-// 函数声明
+/// <summary>
+/// Represents a JavaScript function declaration
+/// </summary>
 public class JsFunctionDeclaration : JsStatement
 {
     public override string NodeType => "FunctionDeclaration";
-    public JsIdentifier Id { get; set; } = new("");
-    public List<JsIdentifier> Params { get; set; } = new();
-    public JsBlockStatement Body { get; set; } = new();
+    
+    public JsIdentifier Id { get; set; } = new JsIdentifier("");
+    
+    public List<JsIdentifier> Params { get; } = new();
+    
+    public JsBlockStatement Body { get; set; } = new JsBlockStatement();
+    
     public bool IsAsync { get; set; }
-
-    public override void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
-    }
 }

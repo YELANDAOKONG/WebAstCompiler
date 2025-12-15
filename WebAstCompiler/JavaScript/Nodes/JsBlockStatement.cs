@@ -1,15 +1,11 @@
-using WebAstCompiler.Core;
-
 namespace WebAstCompiler.JavaScript.Nodes;
 
-// 块语句
+/// <summary>
+/// Represents a JavaScript block statement
+/// </summary>
 public class JsBlockStatement : JsStatement
 {
     public override string NodeType => "BlockStatement";
-    public List<JsStatement> Body { get; set; } = new();
-
-    public override void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
-    }
+    
+    public List<JsStatement> Body { get; } = new();
 }
