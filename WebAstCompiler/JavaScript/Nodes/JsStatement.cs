@@ -2,9 +2,10 @@ using WebAstCompiler.Core;
 
 namespace WebAstCompiler.JavaScript.Nodes;
 
-// JavaScript 语句基类
+/// <summary>
+/// Base class for JavaScript statements
+/// </summary>
 public abstract class JsStatement : IAstNode
 {
     public abstract string NodeType { get; }
-    public abstract void Accept(ICodeGenerator generator);
 }

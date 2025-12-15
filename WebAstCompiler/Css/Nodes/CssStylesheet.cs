@@ -2,14 +2,14 @@ using WebAstCompiler.Core;
 
 namespace WebAstCompiler.Css.Nodes;
 
-// CSS 样式表
+/// <summary>
+/// Represents a CSS stylesheet
+/// </summary>
 public class CssStylesheet : IAstNode
 {
     public string NodeType => "Stylesheet";
-    public List<CssRule> Rules { get; set; } = new();
-
-    public void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
-    }
+    
+    public List<CssRule> Rules { get; } = new();
+    
+    public List<CssMediaQuery> MediaQueries { get; } = new();
 }

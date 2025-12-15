@@ -2,19 +2,20 @@ using WebAstCompiler.Core;
 
 namespace WebAstCompiler.Css.Nodes;
 
-// CSS 选择器
+/// <summary>
+/// Represents a CSS selector
+/// </summary>
 public class CssSelector : IAstNode
 {
     public string NodeType => "Selector";
-    public string Value { get; set; } = string.Empty;
+    
+    public string Value { get; }
 
     public CssSelector(string value)
     {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException("Selector value cannot be null or empty", nameof(value));
+            
         Value = value;
-    }
-
-    public void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
     }
 }

@@ -4,6 +4,9 @@ using WebAstCompiler.Css.Nodes;
 
 namespace WebAstCompiler.Css;
 
+/// <summary>
+/// Generates CSS code from AST
+/// </summary>
 public class CssCodeGenerator : ICodeGenerator
 {
     private readonly StringBuilder _output = new();
@@ -32,6 +35,8 @@ public class CssCodeGenerator : ICodeGenerator
             case CssMediaQuery mediaQuery:
                 GenerateMediaQuery(mediaQuery);
                 break;
+            default:
+                throw new ArgumentException($"Unsupported node type: {node.NodeType}", nameof(node));
         }
 
         return _output.ToString();
@@ -39,52 +44,78 @@ public class CssCodeGenerator : ICodeGenerator
 
     private void GenerateStylesheet(CssStylesheet stylesheet)
     {
+        // Generate regular rules
         for (int i = 0; i < stylesheet.Rules.Count; i++)
         {
             GenerateRule(stylesheet.Rules[i]);
+            
             if (i < stylesheet.Rules.Count - 1 && !_minify)
             {
                 _output.AppendLine();
+            }
+        }
+
+        // Generate media queries
+        if (stylesheet.MediaQueries.Count > 0)
+        {
+            if (stylesheet.Rules.Count > 0 && !_minify)
+            {
+                _output.AppendLine();
+            }
+
+            for (int i = 0; i < stylesheet.MediaQueries.Count; i++)
+            {
+                GenerateMediaQuery(stylesheet.MediaQueries[i]);
+                
+                if (i < stylesheet.MediaQueries.Count - 1 && !_minify)
+                {
+                    _output.AppendLine();
+                }
             }
         }
     }
 
     private void GenerateRule(CssRule rule)
     {
-        if (!_minify) WriteIndent();
+        WriteIndent();
 
         // Generate selectors
         for (int i = 0; i < rule.Selectors.Count; i++)
         {
             _output.Append(rule.Selectors[i].Value);
+            
             if (i < rule.Selectors.Count - 1)
             {
                 _output.Append(_minify ? "," : ", ");
             }
         }
 
-        _output.Append(_minify ? "{" : " {\n");
+        _output.Append(_minify ? "{" : " {");
+        if (!_minify) _output.AppendLine();
 
         // Generate declarations
         _indentLevel++;
         for (int i = 0; i < rule.Declarations.Count; i++)
         {
             GenerateDeclaration(rule.Declarations[i]);
-            if (i < rule.Declarations.Count - 1 || !_minify)
-            {
-                _output.Append(_minify ? ";" : ";\n");
-            }
+            _output.Append(';');
+            
+            if (!_minify) _output.AppendLine();
         }
         _indentLevel--;
 
-        if (!_minify) WriteIndent();
-        _output.AppendLine("}");
+        WriteIndent();
+        _output.Append('}');
+        if (!_minify) _output.AppendLine();
     }
 
     private void GenerateDeclaration(CssDeclaration declaration)
     {
-        if (!_minify) WriteIndent();
-        _output.Append($"{declaration.Property}:{(_minify ? "" : " ")}{declaration.Value}");
+        WriteIndent();
+        _output.Append(declaration.Property);
+        _output.Append(_minify ? ":" : ": ");
+        _output.Append(declaration.Value);
+        
         if (declaration.Important)
         {
             _output.Append(_minify ? "!important" : " !important");
@@ -93,21 +124,37 @@ public class CssCodeGenerator : ICodeGenerator
 
     private void GenerateMediaQuery(CssMediaQuery mediaQuery)
     {
-        _output.Append($"@media {mediaQuery.Query}");
-        _output.AppendLine(_minify ? "{" : " {");
+        WriteIndent();
+        _output.Append("@media ");
+        _output.Append(mediaQuery.Query);
+        _output.Append(_minify ? "{" : " {");
+        if (!_minify) _output.AppendLine();
 
         _indentLevel++;
-        foreach (var rule in mediaQuery.Rules)
+        for (int i = 0; i < mediaQuery.Rules.Count; i++)
         {
-            GenerateRule(rule);
+            GenerateRule(mediaQuery.Rules[i]);
+            
+            if (i < mediaQuery.Rules.Count - 1 && !_minify)
+            {
+                _output.AppendLine();
+            }
         }
         _indentLevel--;
 
-        _output.AppendLine("}");
+        WriteIndent();
+        _output.Append('}');
+        if (!_minify) _output.AppendLine();
     }
 
     private void WriteIndent()
     {
-        _output.Append(string.Concat(Enumerable.Repeat(IndentString, _indentLevel)));
+        if (!_minify)
+        {
+            for (int i = 0; i < _indentLevel; i++)
+            {
+                _output.Append(IndentString);
+            }
+        }
     }
 }

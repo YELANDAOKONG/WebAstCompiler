@@ -2,20 +2,22 @@ using WebAstCompiler.Core;
 
 namespace WebAstCompiler.Css.Nodes;
 
-// CSS 媒体查询
+/// <summary>
+/// Represents a CSS media query
+/// </summary>
 public class CssMediaQuery : IAstNode
 {
     public string NodeType => "MediaQuery";
-    public string Query { get; set; } = string.Empty;
-    public List<CssRule> Rules { get; set; } = new();
+    
+    public string Query { get; }
+    
+    public List<CssRule> Rules { get; } = new();
 
     public CssMediaQuery(string query)
     {
+        if (string.IsNullOrWhiteSpace(query))
+            throw new ArgumentException("Query cannot be null or empty", nameof(query));
+            
         Query = query;
-    }
-
-    public void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
     }
 }

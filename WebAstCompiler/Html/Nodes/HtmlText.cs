@@ -2,19 +2,17 @@ using WebAstCompiler.Core;
 
 namespace WebAstCompiler.Html.Nodes;
 
-// 文本节点
+/// <summary>
+/// Represents a text node
+/// </summary>
 public class HtmlText : IAstNode
 {
     public string NodeType => "Text";
-    public string Content { get; set; } = string.Empty;
+    
+    public string Content { get; }
 
     public HtmlText(string content)
     {
-        Content = content;
-    }
-
-    public void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
+        Content = content ?? throw new ArgumentNullException(nameof(content));
     }
 }

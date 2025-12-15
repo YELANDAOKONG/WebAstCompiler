@@ -9,6 +9,19 @@ public static class Program
 {
     public static void Main()
     {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        
+        // Simple HTML example
+        GenerateSimpleHtml();
+        
+        Console.WriteLine();
+        
+        // Complete web page example
+        GenerateCompleteWebPage();
+    }
+
+    private static void GenerateSimpleHtml()
+    {
         var htmlDoc = HtmlBuilder.Document(doc =>
             doc.Html(html =>
                 html.Attr("lang", "en")
@@ -24,18 +37,19 @@ public static class Program
                                     .Text("Hello, World!"))
                             .Child("p", p =>
                                 p.Text("This is a paragraph.")))));
+
         var htmlGenerator = new HtmlCodeGenerator();
         var htmlCode = htmlGenerator.Generate(htmlDoc);
+        
         Console.WriteLine("HTML Generated:");
         Console.WriteLine(htmlCode);
-        Console.WriteLine();
-
-        // GenerateCompleteWebPage();
     }
 
     private static void GenerateCompleteWebPage()
     {
-        // HTML with embedded CSS and JS references
+        Console.WriteLine("Generating complete web page...");
+        
+        // Generate HTML
         var page = HtmlBuilder.Document(doc =>
             doc.Html(html =>
                 html.Attr("lang", "en")
@@ -68,9 +82,9 @@ public static class Program
         var htmlGen = new HtmlCodeGenerator();
         File.WriteAllText("index.html", htmlGen.Generate(page));
 
-        // CSS
+        // Generate CSS
         var styles = CssBuilder.Stylesheet(css =>
-            css.Rule("* ", rule =>
+            css.Rule("*", rule =>
                 rule.Prop("box-sizing", "border-box")
                     .Prop("margin", "0")
                     .Prop("padding", "0"))
@@ -103,12 +117,16 @@ public static class Program
                .Rule("button:hover", rule =>
                 rule.Prop("background", "#764ba2")
                     .Prop("transform", "translateY(-2px)")
-                    .Prop("box-shadow", "0 5px 15px rgba(0,0,0,0.2)")));
+                    .Prop("box-shadow", "0 5px 15px rgba(0,0,0,0.2)"))
+               .MediaQuery("(max-width: 600px)", mq =>
+                mq.Rule(".container", rule =>
+                    rule.Prop("padding", "20px")
+                        .Prop("width", "90%"))));
 
         var cssGen = new CssCodeGenerator();
         File.WriteAllText("styles.css", cssGen.Generate(styles));
 
-        // JavaScript
+        // Generate JavaScript
         var script = JsBuilder.Program(prog =>
             prog.Function("init", func =>
                     func.Body(body =>
@@ -172,9 +190,11 @@ public static class Program
         var jsGen = new JsCodeGenerator();
         File.WriteAllText("app.js", jsGen.Generate(script));
 
-        Console.WriteLine("✅ Complete web page generated!");
+        Console.WriteLine("✅ Complete web page generated successfully!");
         Console.WriteLine("   - index.html");
         Console.WriteLine("   - styles.css");
         Console.WriteLine("   - app.js");
+        Console.WriteLine();
+        Console.WriteLine("Open index.html in your browser to see the result.");
     }
 }

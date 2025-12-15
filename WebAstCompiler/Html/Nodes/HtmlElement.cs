@@ -2,22 +2,26 @@ using WebAstCompiler.Core;
 
 namespace WebAstCompiler.Html.Nodes;
 
-// HTML 元素
+/// <summary>
+/// Represents an HTML element
+/// </summary>
 public class HtmlElement : IAstNode
 {
     public string NodeType => "Element";
-    public string TagName { get; set; } = string.Empty;
-    public List<HtmlAttribute> Attributes { get; set; } = new();
-    public List<IAstNode> Children { get; set; } = new();
+    
+    public string TagName { get; }
+    
+    public List<HtmlAttribute> Attributes { get; } = new();
+    
+    public List<IAstNode> Children { get; } = new();
+    
     public bool IsSelfClosing { get; set; }
 
     public HtmlElement(string tagName)
     {
+        if (string.IsNullOrWhiteSpace(tagName))
+            throw new ArgumentException("Tag name cannot be null or empty", nameof(tagName));
+            
         TagName = tagName;
-    }
-
-    public void Accept(ICodeGenerator generator)
-    {
-        generator.Generate(this);
     }
 }

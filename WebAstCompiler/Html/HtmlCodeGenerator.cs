@@ -4,11 +4,20 @@ using WebAstCompiler.Html.Nodes;
 
 namespace WebAstCompiler.Html;
 
+/// <summary>
+/// Generates HTML code from AST
+/// </summary>
 public class HtmlCodeGenerator : ICodeGenerator
 {
     private readonly StringBuilder _output = new();
     private int _indentLevel;
     private const string IndentString = "  ";
+    private readonly bool _minify;
+
+    public HtmlCodeGenerator(bool minify = false)
+    {
+        _minify = minify;
+    }
 
     public string Generate(IAstNode node)
     {
@@ -29,6 +38,8 @@ public class HtmlCodeGenerator : ICodeGenerator
             case HtmlComment comment:
                 GenerateComment(comment);
                 break;
+            default:
+                throw new ArgumentException($"Unsupported node type: {node.NodeType}", nameof(node));
         }
 
         return _output.ToString();
@@ -36,7 +47,10 @@ public class HtmlCodeGenerator : ICodeGenerator
 
     private void GenerateDocument(HtmlDocument doc)
     {
-        _output.AppendLine($"<!DOCTYPE {doc.DocType}>");
+        _output.Append("<!DOCTYPE ");
+        _output.Append(doc.DocType);
+        _output.AppendLine(">");
+        
         if (doc.Html != null)
         {
             GenerateElement(doc.Html);
@@ -46,26 +60,32 @@ public class HtmlCodeGenerator : ICodeGenerator
     private void GenerateElement(HtmlElement element)
     {
         WriteIndent();
-        _output.Append($"<{element.TagName}");
+        _output.Append('<');
+        _output.Append(element.TagName);
 
         // Generate attributes
         foreach (var attr in element.Attributes)
         {
             _output.Append(' ');
             _output.Append(attr.Name);
+            
             if (attr.Value != null)
             {
-                _output.Append($"=\"{EscapeHtml(attr.Value)}\"");
+                _output.Append("=\"");
+                _output.Append(EscapeHtml(attr.Value));
+                _output.Append('"');
             }
         }
 
         if (element.IsSelfClosing)
         {
-            _output.AppendLine(" />");
+            _output.Append(_minify ? "/>" : " />");
+            if (!_minify) _output.AppendLine();
             return;
         }
 
-        _output.AppendLine(">");
+        _output.Append('>');
+        if (!_minify) _output.AppendLine();
 
         // Generate children
         _indentLevel++;
@@ -87,7 +107,10 @@ public class HtmlCodeGenerator : ICodeGenerator
         _indentLevel--;
 
         WriteIndent();
-        _output.AppendLine($"</{element.TagName}>");
+        _output.Append("</");
+        _output.Append(element.TagName);
+        _output.Append('>');
+        if (!_minify) _output.AppendLine();
     }
 
     private void GenerateText(HtmlText text)
@@ -95,23 +118,36 @@ public class HtmlCodeGenerator : ICodeGenerator
         if (!string.IsNullOrWhiteSpace(text.Content))
         {
             WriteIndent();
-            _output.AppendLine(EscapeHtml(text.Content));
+            _output.Append(EscapeHtml(text.Content));
+            if (!_minify) _output.AppendLine();
         }
     }
 
     private void GenerateComment(HtmlComment comment)
     {
         WriteIndent();
-        _output.AppendLine($"<!-- {comment.Content} -->");
+        _output.Append("<!-- ");
+        _output.Append(comment.Content);
+        _output.Append(" -->");
+        if (!_minify) _output.AppendLine();
     }
 
     private void WriteIndent()
     {
-        _output.Append(string.Concat(Enumerable.Repeat(IndentString, _indentLevel)));
+        if (!_minify)
+        {
+            for (int i = 0; i < _indentLevel; i++)
+            {
+                _output.Append(IndentString);
+            }
+        }
     }
 
     private static string EscapeHtml(string text)
     {
+        if (string.IsNullOrEmpty(text))
+            return text;
+
         return text
             .Replace("&", "&amp;")
             .Replace("<", "&lt;")

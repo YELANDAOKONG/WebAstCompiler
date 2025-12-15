@@ -4,6 +4,9 @@ using WebAstCompiler.JavaScript.Nodes;
 
 namespace WebAstCompiler.JavaScript;
 
+/// <summary>
+/// Generates JavaScript code from AST
+/// </summary>
 public class JsCodeGenerator : ICodeGenerator
 {
     private readonly StringBuilder _output = new();
@@ -82,6 +85,8 @@ public class JsCodeGenerator : ICodeGenerator
             case JsArrowFunctionExpression arrow:
                 GenerateArrowFunctionExpression(arrow);
                 break;
+            default:
+                throw new ArgumentException($"Unsupported node type: {node.NodeType}", nameof(node));
         }
     }
 
@@ -90,6 +95,7 @@ public class JsCodeGenerator : ICodeGenerator
         for (int i = 0; i < program.Body.Count; i++)
         {
             GenerateNode(program.Body[i]);
+            
             if (i < program.Body.Count - 1 && !_minify)
             {
                 _output.AppendLine();
@@ -101,36 +107,46 @@ public class JsCodeGenerator : ICodeGenerator
     {
         WriteIndent();
         _output.Append(varDecl.Kind);
-        _output.Append(_minify ? " " : " ");
+        _output.Append(' ');
 
         for (int i = 0; i < varDecl.Declarations.Count; i++)
         {
             var declarator = varDecl.Declarations[i];
             GenerateNode(declarator.Id);
+            
             if (declarator.Init != null)
             {
                 _output.Append(_minify ? "=" : " = ");
                 GenerateNode(declarator.Init);
             }
+            
             if (i < varDecl.Declarations.Count - 1)
             {
                 _output.Append(_minify ? "," : ", ");
             }
         }
-        _output.AppendLine(";");
+        
+        _output.Append(';');
+        if (!_minify) _output.AppendLine();
     }
 
     private void GenerateFunctionDeclaration(JsFunctionDeclaration funcDecl)
     {
         WriteIndent();
-        if (funcDecl.IsAsync) _output.Append("async ");
+        
+        if (funcDecl.IsAsync)
+        {
+            _output.Append("async ");
+        }
+        
         _output.Append("function ");
         GenerateNode(funcDecl.Id);
-        _output.Append("(");
+        _output.Append('(');
 
         for (int i = 0; i < funcDecl.Params.Count; i++)
         {
             GenerateNode(funcDecl.Params[i]);
+            
             if (i < funcDecl.Params.Count - 1)
             {
                 _output.Append(_minify ? "," : ", ");
@@ -143,8 +159,8 @@ public class JsCodeGenerator : ICodeGenerator
 
     private void GenerateBlockStatement(JsBlockStatement block)
     {
-        if (!_minify) _output.AppendLine("{");
-        else _output.Append("{");
+        _output.Append('{');
+        if (!_minify) _output.AppendLine();
 
         _indentLevel++;
         foreach (var stmt in block.Body)
@@ -154,7 +170,8 @@ public class JsCodeGenerator : ICodeGenerator
         _indentLevel--;
 
         WriteIndent();
-        _output.AppendLine("}");
+        _output.Append('}');
+        if (!_minify) _output.AppendLine();
     }
 
     private void GenerateIfStatement(JsIfStatement ifStmt)
@@ -165,60 +182,40 @@ public class JsCodeGenerator : ICodeGenerator
         GenerateNode(ifStmt.Test);
         _output.Append(_minify ? ")" : ") ");
 
-        if (ifStmt.Consequent is JsBlockStatement)
-        {
-            GenerateNode(ifStmt.Consequent);
-        }
-        else
-        {
-            _output.AppendLine();
-            _indentLevel++;
-            GenerateNode(ifStmt.Consequent);
-            _indentLevel--;
-        }
+        GenerateStatementBody(ifStmt.Consequent);
 
-        // if (ifStmt.Alternate != null)
-        // {
-        //     WriteIndent();
-        //     _output.Append(_minify ? "else" : "else ");
-        //     if (ifStmt.Alternate is JsBlockStatement || ifStmt.Alternate is JsIfStatement)
-        //     {
-        //         GenerateNode(ifStmt.Alternate);
-        //     }
-        //     else
-        //     {
-        //         _output.AppendLine();
-        //         _indentLevel++;
-        //         GenerateNode(ifStmt.Alternate);
-        //         _indentLevel--;
-        //     }
-        // }
         if (ifStmt.Alternate != null)
         {
             WriteIndent();
             _output.Append(_minify ? "else" : "else ");
-    
-            if (ifStmt.Alternate is JsIfStatement elseIf)
+            
+            // Handle else if
+            if (ifStmt.Alternate is JsIfStatement)
             {
-                _output.Append("if");
-                _output.Append(_minify ? "(" : " (");
-                GenerateNode(elseIf.Test);
-                _output.Append(_minify ? ")" : ") ");
-                
-            }
-            else if (ifStmt.Alternate is JsBlockStatement)
-            {
+                // Remove indent for else if
+                _output.Length -= _minify ? 0 : IndentString.Length;
                 GenerateNode(ifStmt.Alternate);
             }
             else
             {
-                _output.AppendLine();
-                _indentLevel++;
-                GenerateNode(ifStmt.Alternate);
-                _indentLevel--;
+                GenerateStatementBody(ifStmt.Alternate);
             }
         }
+    }
 
+    private void GenerateStatementBody(JsStatement statement)
+    {
+        if (statement is JsBlockStatement block)
+        {
+            GenerateBlockStatement(block);
+        }
+        else
+        {
+            if (!_minify) _output.AppendLine();
+            _indentLevel++;
+            GenerateNode(statement);
+            _indentLevel--;
+        }
     }
 
     private void GenerateForStatement(JsForStatement forStmt)
@@ -231,16 +228,20 @@ public class JsCodeGenerator : ICodeGenerator
         {
             if (forStmt.Init is JsVariableDeclaration varDecl)
             {
-                _output.Append(varDecl.Kind + " ");
+                _output.Append(varDecl.Kind);
+                _output.Append(' ');
+                
                 for (int i = 0; i < varDecl.Declarations.Count; i++)
                 {
                     var declarator = varDecl.Declarations[i];
                     GenerateNode(declarator.Id);
+                    
                     if (declarator.Init != null)
                     {
                         _output.Append(_minify ? "=" : " = ");
                         GenerateNode(declarator.Init);
                     }
+                    
                     if (i < varDecl.Declarations.Count - 1)
                     {
                         _output.Append(_minify ? "," : ", ");
@@ -252,15 +253,17 @@ public class JsCodeGenerator : ICodeGenerator
                 GenerateNode(forStmt.Init);
             }
         }
-        _output.Append(";");
-        if (!_minify) _output.Append(" ");
+        
+        _output.Append(';');
+        if (!_minify) _output.Append(' ');
 
         if (forStmt.Test != null)
         {
             GenerateNode(forStmt.Test);
         }
-        _output.Append(";");
-        if (!_minify) _output.Append(" ");
+        
+        _output.Append(';');
+        if (!_minify) _output.Append(' ');
 
         if (forStmt.Update != null)
         {
@@ -268,26 +271,30 @@ public class JsCodeGenerator : ICodeGenerator
         }
 
         _output.Append(_minify ? ")" : ") ");
-        GenerateNode(forStmt.Body);
+        GenerateStatementBody(forStmt.Body);
     }
 
     private void GenerateReturnStatement(JsReturnStatement returnStmt)
     {
         WriteIndent();
         _output.Append("return");
+        
         if (returnStmt.Argument != null)
         {
-            _output.Append(" ");
+            _output.Append(' ');
             GenerateNode(returnStmt.Argument);
         }
-        _output.AppendLine(";");
+        
+        _output.Append(';');
+        if (!_minify) _output.AppendLine();
     }
 
     private void GenerateExpressionStatement(JsExpressionStatement exprStmt)
     {
         WriteIndent();
         GenerateNode(exprStmt.Expression);
-        _output.AppendLine(";");
+        _output.Append(';');
+        if (!_minify) _output.AppendLine();
     }
 
     private void GenerateLiteral(JsLiteral literal)
@@ -304,12 +311,14 @@ public class JsCodeGenerator : ICodeGenerator
                 _output.Append("null");
                 break;
             case string str:
-                _output.Append($"\"{EscapeString(str)}\"");
+                _output.Append('"');
+                _output.Append(EscapeString(str));
+                _output.Append('"');
                 break;
             case bool b:
                 _output.Append(b ? "true" : "false");
                 break;
-            case int or long or float or double:
+            case int or long or float or double or decimal:
                 _output.Append(literal.Value.ToString());
                 break;
             default:
@@ -318,36 +327,33 @@ public class JsCodeGenerator : ICodeGenerator
         }
     }
 
-    // private void GenerateBinaryExpression(JsBinaryExpression binary)
-    // {
-    //     GenerateNode(binary.Left);
-    //     _output.Append(_minify ? binary.Operator : $" {binary.Operator} ");
-    //     GenerateNode(binary.Right);
-    // }
-    
     private void GenerateBinaryExpression(JsBinaryExpression binary)
     {
-        bool needsParensLeft = binary.Left is JsBinaryExpression;
-        bool needsParensRight = binary.Right is JsBinaryExpression;
+        bool needsParensLeft = NeedsParentheses(binary.Left);
+        bool needsParensRight = NeedsParentheses(binary.Right);
 
-        if (needsParensLeft) _output.Append("(");
+        if (needsParensLeft) _output.Append('(');
         GenerateNode(binary.Left);
-        if (needsParensLeft) _output.Append(")");
+        if (needsParensLeft) _output.Append(')');
 
         _output.Append(_minify ? binary.Operator : $" {binary.Operator} ");
 
-        if (needsParensRight) _output.Append("(");
+        if (needsParensRight) _output.Append('(');
         GenerateNode(binary.Right);
-        if (needsParensRight) _output.Append(")");
+        if (needsParensRight) _output.Append(')');
     }
 
+    private bool NeedsParentheses(JsExpression expr)
+    {
+        return expr is JsBinaryExpression or JsAssignmentExpression;
+    }
 
     private void GenerateUnaryExpression(JsUnaryExpression unary)
     {
         if (unary.Prefix)
         {
             _output.Append(unary.Operator);
-            if (unary.Operator.Length > 1) _output.Append(" ");
+            if (unary.Operator.Length > 1) _output.Append(' ');
             GenerateNode(unary.Argument);
         }
         else
@@ -367,30 +373,34 @@ public class JsCodeGenerator : ICodeGenerator
     private void GenerateCallExpression(JsCallExpression call)
     {
         GenerateNode(call.Callee);
-        _output.Append("(");
+        _output.Append('(');
+        
         for (int i = 0; i < call.Arguments.Count; i++)
         {
             GenerateNode(call.Arguments[i]);
+            
             if (i < call.Arguments.Count - 1)
             {
                 _output.Append(_minify ? "," : ", ");
             }
         }
-        _output.Append(")");
+        
+        _output.Append(')');
     }
 
     private void GenerateMemberExpression(JsMemberExpression member)
     {
         GenerateNode(member.Object);
+        
         if (member.Computed)
         {
-            _output.Append("[");
+            _output.Append('[');
             GenerateNode(member.Property);
-            _output.Append("]");
+            _output.Append(']');
         }
         else
         {
-            _output.Append(".");
+            _output.Append('.');
             GenerateNode(member.Property);
         }
     }
@@ -398,57 +408,69 @@ public class JsCodeGenerator : ICodeGenerator
     private void GenerateObjectExpression(JsObjectExpression obj)
     {
         _output.Append(_minify ? "{" : "{ ");
+        
         for (int i = 0; i < obj.Properties.Count; i++)
         {
             var prop = obj.Properties[i];
             GenerateNode(prop.Key);
             _output.Append(_minify ? ":" : ": ");
             GenerateNode(prop.Value);
+            
             if (i < obj.Properties.Count - 1)
             {
                 _output.Append(_minify ? "," : ", ");
             }
         }
+        
         _output.Append(_minify ? "}" : " }");
     }
 
     private void GenerateArrayExpression(JsArrayExpression array)
     {
-        _output.Append("[");
+        _output.Append('[');
+        
         for (int i = 0; i < array.Elements.Count; i++)
         {
             if (array.Elements[i] != null)
             {
                 GenerateNode(array.Elements[i]!);
             }
+            
             if (i < array.Elements.Count - 1)
             {
                 _output.Append(_minify ? "," : ", ");
             }
         }
-        _output.Append("]");
+        
+        _output.Append(']');
     }
 
     private void GenerateArrowFunctionExpression(JsArrowFunctionExpression arrow)
     {
-        if (arrow.IsAsync) _output.Append("async ");
+        if (arrow.IsAsync)
+        {
+            _output.Append("async ");
+        }
 
-        if (arrow.Params.Count == 1)
+        if (arrow.Params.Count == 1 && !arrow.IsAsync)
         {
             GenerateNode(arrow.Params[0]);
         }
         else
         {
-            _output.Append("(");
+            _output.Append('(');
+            
             for (int i = 0; i < arrow.Params.Count; i++)
             {
                 GenerateNode(arrow.Params[i]);
+                
                 if (i < arrow.Params.Count - 1)
                 {
                     _output.Append(_minify ? "," : ", ");
                 }
             }
-            _output.Append(")");
+            
+            _output.Append(')');
         }
 
         _output.Append(_minify ? "=>" : " => ");
@@ -467,7 +489,10 @@ public class JsCodeGenerator : ICodeGenerator
     {
         if (!_minify)
         {
-            _output.Append(string.Concat(Enumerable.Repeat(IndentString, _indentLevel)));
+            for (int i = 0; i < _indentLevel; i++)
+            {
+                _output.Append(IndentString);
+            }
         }
     }
 
@@ -478,6 +503,8 @@ public class JsCodeGenerator : ICodeGenerator
             .Replace("\"", "\\\"")
             .Replace("\n", "\\n")
             .Replace("\r", "\\r")
-            .Replace("\t", "\\t");
+            .Replace("\t", "\\t")
+            .Replace("\b", "\\b")
+            .Replace("\f", "\\f");
     }
 }
