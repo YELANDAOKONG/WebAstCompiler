@@ -47,6 +47,12 @@ public class HtmlElementBuilder
         return this;
     }
 
+    public HtmlElementBuilder SelfClosing()
+    {
+        _element.IsSelfClosing = true;
+        return this;
+    }
+
     public HtmlElementBuilder Child(string tagName, Action<HtmlElementBuilder>? build = null)
     {
         var child = new HtmlElement(tagName);
@@ -69,5 +75,21 @@ public class HtmlElementBuilder
     {
         _element.Children.Add(new HtmlComment(content));
         return this;
+    }
+
+    public HtmlElementBuilder Meta(string name, string content)
+    {
+        return Child("meta", meta =>
+            meta.Attr("name", name)
+                .Attr("content", content)
+                .SelfClosing());
+    }
+
+    public HtmlElementBuilder Link(string rel, string href)
+    {
+        return Child("link", link =>
+            link.Attr("rel", rel)
+                .Attr("href", href)
+                .SelfClosing());
     }
 }

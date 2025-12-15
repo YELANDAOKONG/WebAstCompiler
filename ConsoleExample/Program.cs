@@ -9,86 +9,28 @@ public static class Program
 {
     public static void Main()
     {
-        // 1. HTML Example
         var htmlDoc = HtmlBuilder.Document(doc =>
             doc.Html(html =>
                 html.Attr("lang", "en")
                     .Child("head", head =>
-                        head.Child("title", title =>
-                            title.Text("My Page")))
+                        head.Child("meta", meta =>
+                                meta.Attr("charset", "UTF-8")
+                                    .SelfClosing())
+                            .Child("title", title =>
+                                title.Text("My Page")))
                     .Child("body", body =>
                         body.Child("h1", h1 =>
-                            h1.Attr("class", "title")
-                              .Text("Hello, World!"))
+                                h1.Attr("class", "title")
+                                    .Text("Hello, World!"))
                             .Child("p", p =>
                                 p.Text("This is a paragraph.")))));
-
         var htmlGenerator = new HtmlCodeGenerator();
         var htmlCode = htmlGenerator.Generate(htmlDoc);
-        File.WriteAllText("output.html", htmlCode);
         Console.WriteLine("HTML Generated:");
         Console.WriteLine(htmlCode);
         Console.WriteLine();
 
-        // 2. CSS Example
-        var cssStylesheet = CssBuilder.Stylesheet(css =>
-            css.Rule("body", rule =>
-                rule.Prop("margin", "0")
-                    .Prop("padding", "0")
-                    .Prop("font-family", "Arial, sans-serif"))
-               .Rule(".title", rule =>
-                rule.Prop("color", "#333")
-                    .Prop("font-size", "24px")
-                    .Prop("font-weight", "bold")));
-
-        var cssGenerator = new CssCodeGenerator(minify: false);
-        var cssCode = cssGenerator.Generate(cssStylesheet);
-        File.WriteAllText("output.css", cssCode);
-        Console.WriteLine("CSS Generated:");
-        Console.WriteLine(cssCode);
-        Console.WriteLine();
-
-        // 3. JavaScript Example
-        var jsProgram = JsBuilder.Program(prog =>
-            prog.Variable("const", "message", new JsLiteral("Hello, World!"))
-                .Function("greet", func =>
-                    func.Param("name")
-                        .Body(body =>
-                            body.Variable("const", "greeting",
-                                new JsBinaryExpression
-                                {
-                                    Operator = "+",
-                                    Left = new JsLiteral("Hello, "),
-                                    Right = new JsIdentifier("name")
-                                })
-                                .Expression(new JsCallExpression
-                                {
-                                    Callee = new JsMemberExpression
-                                    {
-                                        Object = new JsIdentifier("console"),
-                                        Property = new JsIdentifier("log")
-                                    },
-                                    Arguments = { new JsIdentifier("greeting") }
-                                })
-                                .Return(new JsIdentifier("greeting"))))
-                .Statement(new JsExpressionStatement
-                {
-                    Expression = new JsCallExpression
-                    {
-                        Callee = new JsIdentifier("greet"),
-                        Arguments = { new JsLiteral("World") }
-                    }
-                }));
-
-        var jsGenerator = new JsCodeGenerator(minify: false);
-        var jsCode = jsGenerator.Generate(jsProgram);
-        File.WriteAllText("output.js", jsCode);
-        Console.WriteLine("JavaScript Generated:");
-        Console.WriteLine(jsCode);
-        Console.WriteLine();
-
-        // 4. Complete Web Page Example
-        GenerateCompleteWebPage();
+        // GenerateCompleteWebPage();
     }
 
     private static void GenerateCompleteWebPage()
@@ -100,21 +42,17 @@ public static class Program
                     .Child("head", head =>
                         head.Child("meta", meta =>
                                 meta.Attr("charset", "UTF-8")
-                                    .IsSelfClosing = true)
+                                    .SelfClosing())
                             .Child("meta", meta =>
-                            {
                                 meta.Attr("name", "viewport")
-                                    .Attr("content", "width=device-width, initial-scale=1.0");
-                                meta.IsSelfClosing = true;
-                            })
+                                    .Attr("content", "width=device-width, initial-scale=1.0")
+                                    .SelfClosing())
                             .Child("title", title =>
                                 title.Text("Generated Web Page"))
                             .Child("link", link =>
-                            {
                                 link.Attr("rel", "stylesheet")
-                                    .Attr("href", "styles.css");
-                                link.IsSelfClosing = true;
-                            }))
+                                    .Attr("href", "styles.css")
+                                    .SelfClosing()))
                     .Child("body", body =>
                         body.Child("div", div =>
                                 div.Attr("class", "container")
