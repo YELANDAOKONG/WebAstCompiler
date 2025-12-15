@@ -1,8 +1,8 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebAstCompiler", "WebAstCompiler\WebAstCompiler.csproj", "{975660C7-EA5F-40EC-BD35-A5DC815DD6DE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebAst", "WebAst\WebAst.csproj", "{975660C7-EA5F-40EC-BD35-A5DC815DD6DE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleExample", "ConsoleExample\ConsoleExample.csproj", "{67A08FE4-77AD-452B-9A46-61BD7C364F24}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Example", "Example\Example.csproj", "{67A08FE4-77AD-452B-9A46-61BD7C364F24}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
